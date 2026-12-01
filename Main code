@@ -1,0 +1,121 @@
+# Simple Student Expense & Budget Tracker
+
+expenses = []   # list of [date, category, amount, note]
+budget = 0.0
+
+
+def show_menu():
+    print("\n===== EXPENSE TRACKER =====")
+    print("1. Add expense")
+    print("2. View expenses")
+    print("3. Delete expense")
+    print("4. Category summary")
+    print("5. Set monthly budget")
+    print("6. Exit")
+
+
+def get_amount():
+    while True:
+        try:
+            amount = float(input("Amount: "))
+            if amount > 0:
+                return amount
+            print("Amount must be more than 0.")
+        except ValueError:
+            print("Please enter a number.")
+
+
+def get_total():
+    total = 0
+    for e in expenses:
+        total = total + e[2]
+    return total
+
+
+def check_budget():
+    if budget == 0:
+        return
+    percent = get_total() / budget * 100
+    if percent >= 100:
+        print(f"!! BUDGET EXCEEDED, you have used {percent:.1f}% of your budget")
+    elif percent >= 80:
+        print(f"!! WARNING: you have used {percent:.1f}% of your budget")
+    else:
+        print(f"Budget used: {percent:.1f}%")
+
+
+def add_expense():
+    amount = get_amount()
+    category = input("Category (food/travel/etc): ")
+    date = input("Date (DD-MM-YYYY): ")
+    note = input("Note: ")
+    expenses.append([date, category, amount, note])
+    print("Expense added.")
+    check_budget()
+
+
+def view_expenses():
+    if len(expenses) == 0:
+        print("No expenses yet.")
+        return
+    print()
+    for i in range(len(expenses)):
+        e = expenses[i]
+        print(f"{i + 1}. On {e[0]} you spent {e[2]} on {e[1]} ({e[3]})")
+    print(f"Your total expense is {get_total()}")
+
+
+def delete_expense():
+    view_expenses()
+    if len(expenses) == 0:
+        return
+    try:
+      
+        num = int(input("Enter number to delete: "))
+        if num < 1 or num > len(expenses):
+            print("Invalid number.")
+        else:
+            expenses.pop(num - 1)
+            print("Deleted.")
+    except ValueError:
+        print("Invalid number.")
+
+
+def category_summary():
+    if len(expenses) == 0:
+        print("No expenses yet.")
+        return
+    totals = {}
+    for e in expenses:
+        totals[e[1]] = totals.get(e[1], 0) + e[2]
+    for category in totals:
+        print(f"Your expense on {category} is {totals[category]}")
+    print(f"Your total expense is {get_total()}")
+    check_budget()
+
+
+def set_budget():
+    global budget
+    budget = get_amount()
+    print(f"Your monthly budget is set to {budget}")
+
+
+# ---------- main program ----------
+while True:
+    show_menu()
+    choice = input("Enter choice: ")
+    if choice == "1":
+        add_expense()
+    elif choice == "2":
+        view_expenses()
+    elif choice == "3":
+        delete_expense()
+    elif choice == "4":
+        category_summary()
+    elif choice == "5":
+        set_budget()
+    elif choice == "6":
+        print("Goodbye!")
+        break
+    else:
+        print("Invalid choice.")
